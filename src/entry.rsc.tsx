@@ -9,6 +9,7 @@ import {
 import { unstable_matchRSCServerRequest as matchRSCServerRequest } from "react-router";
 
 import { routes } from "./routes/config";
+import { runWithRequest } from "./utils/request-context";
 
 function fetchServer(request: Request) {
   return matchRSCServerRequest({
@@ -38,7 +39,9 @@ export default async function handler(request: Request) {
     typeof import("./entry.ssr")
   >("ssr", "index");
 
-  return ssr.generateHTML(request, await fetchServer(request));
+  return runWithRequest(request, async () => {
+    return ssr.generateHTML(request, await fetchServer(request));
+  });
 }
 
 if (import.meta.hot) {
