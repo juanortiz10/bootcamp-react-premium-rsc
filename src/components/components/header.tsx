@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
 import { Link, NavLink } from "react-router";
+import { useAuthStore } from "../../store/auth";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, signOut, isLoading } = useAuthStore();
 
   return (
     <header className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100 dark:border-gray-800">
@@ -83,21 +85,38 @@ export default function Header() {
 
             <div className="flex items-center gap-4">
               <div className="sm:flex sm:gap-4">
-                <Link
-                  className="rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 hover:shadow-indigo-200 dark:hover:shadow-none"
-                  to="/login"
-                >
-                  Login
-                </Link>
+                {user ? (
+                  <>
+                    <span className="hidden sm:inline-flex items-center text-sm text-gray-600 dark:text-gray-300">
+                      {user.email}
+                    </span>
+                    <button
+                      onClick={() => void signOut()}
+                      disabled={isLoading}
+                      className="rounded-md bg-gray-100 px-5 py-2.5 text-sm font-medium text-indigo-600 dark:bg-gray-800 dark:text-indigo-400 transition hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-60"
+                    >
+                      Cerrar sesión
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      className="rounded-md bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-700 hover:shadow-indigo-200 dark:hover:shadow-none"
+                      to="/login"
+                    >
+                      Login
+                    </Link>
 
-                <div className="hidden sm:flex">
-                  <Link
-                    className="rounded-md bg-gray-100 px-5 py-2.5 text-sm font-medium text-indigo-600 dark:bg-gray-800 dark:text-indigo-400 transition hover:text-indigo-700 dark:hover:text-indigo-300"
-                    to="/sign-up"
-                  >
-                    Register
-                  </Link>
-                </div>
+                    <div className="hidden sm:flex">
+                      <Link
+                        className="rounded-md bg-gray-100 px-5 py-2.5 text-sm font-medium text-indigo-600 dark:bg-gray-800 dark:text-indigo-400 transition hover:text-indigo-700 dark:hover:text-indigo-300"
+                        to="/sign-up"
+                      >
+                        Register
+                      </Link>
+                    </div>
+                  </>
+                )}
               </div>
 
               <div className="block md:hidden">
